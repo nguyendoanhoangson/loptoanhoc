@@ -158,21 +158,6 @@ export const Navbar: React.FC = () => {
 
           {/* Right Zone: Player Actions & Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {showMenuToggle && (
-              <button
-                onClick={() => navigateTo('badges')}
-                title={isGuest ? 'Huy hiệu & Danh hiệu (Đăng nhập để mở khóa)' : 'Huy hiệu & Danh hiệu'}
-                className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
-                  isGuest ? `${palette.subCard} opacity-80 hover:border-rose-400` : palette.badgeBg
-                }`}
-              >
-                {isGuest ? <Lock className="w-3.5 h-3.5 text-rose-500" /> : <Award className="w-3.5 h-3.5" />}
-                <span className="text-xs font-bold font-mono-num">
-                  {profile.xp.toLocaleString('vi-VN')} XP
-                </span>
-              </button>
-            )}
-
             {showMenuToggle ? (
               <div className="flex items-center gap-1.5">
                 {isGuest && (

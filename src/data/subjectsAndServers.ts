@@ -4,12 +4,76 @@ import {
   GameServerRoom,
   WardrobeOption,
   WorldMetadata,
-  MiniGameId
+  MiniGameId,
+  CompanionCharacterId,
+  CompanionCharacterMeta,
+  CharacterGender
 } from '../types/game';
 import { WORLDS } from './worlds';
 
-export const BOY_EXPLORER_IMAGE = '/src/assets/images/math_boy_avatar_1796227794626.jpg';
-export const GIRL_EXPLORER_IMAGE = '/src/assets/images/math_girl_avatar_1796227795892.jpg';
+export const COMPANION_CHARACTERS: CompanionCharacterMeta[] = [
+  {
+    id: 'pi',
+    name: 'Pi',
+    imageUrl: '/assets/aistudio/image_5f515849.png',
+    accentColor: '#F97316',
+    ringClass: 'ring-orange-400',
+    bgGradient: 'from-amber-100 to-sky-100',
+    imageClassName: 'object-cover object-[47%_52%] scale-[1.15]'
+  },
+  {
+    id: 'robot',
+    name: 'Robot',
+    imageUrl: '/assets/aistudio/image_861462c8.png',
+    accentColor: '#10B981',
+    ringClass: 'ring-emerald-400',
+    bgGradient: 'from-teal-100 to-cyan-100',
+    imageClassName: 'object-cover object-[45%_54%] scale-[1.12]'
+  },
+  {
+    id: 'mun',
+    name: 'Mun',
+    imageUrl: '/assets/aistudio/image_840c7737.png',
+    accentColor: '#EC4899',
+    ringClass: 'ring-pink-400',
+    bgGradient: 'from-pink-100 to-rose-100',
+    imageClassName: 'object-cover object-[47%_52%] scale-[1.14]'
+  },
+  {
+    id: 'beo',
+    name: 'Beo',
+    imageUrl: '/assets/aistudio/image_0150151a.png',
+    accentColor: '#22C55E',
+    ringClass: 'ring-lime-400',
+    bgGradient: 'from-emerald-100 to-amber-100',
+    imageClassName: 'object-cover object-[46%_52%] scale-[1.13]'
+  },
+  {
+    id: 'nam',
+    name: 'Nam',
+    imageUrl: '/src/assets/images/companion_nam_character_1796386419150.jpg',
+    accentColor: '#F59E0B',
+    ringClass: 'ring-amber-400',
+    bgGradient: 'from-amber-50 to-orange-100',
+    imageClassName: 'object-cover object-center'
+  }
+];
+
+export function normalizeCompanionCharacter(value?: CharacterGender | string | null): CompanionCharacterId {
+  if (value === 'pi' || value === 'robot' || value === 'mun' || value === 'beo' || value === 'nam') {
+    return value;
+  }
+  if (value === 'girl') {
+    return 'mun';
+  }
+  return 'pi';
+}
+
+export function getCompanionMeta(value?: CharacterGender | string | null): CompanionCharacterMeta {
+  const id = normalizeCompanionCharacter(value);
+  return COMPANION_CHARACTERS.find((c) => c.id === id) || COMPANION_CHARACTERS[0];
+}
+
 export const MATH_BG_LIGHT_IMAGE = '/src/assets/images/math_bg_light_1796229120528.jpg';
 export const MATH_BG_DARK_IMAGE = '/src/assets/images/math_bg_dark_1796229121975.jpg';
 export const MATH_BG_MODERN_IMAGE = '/src/assets/images/math_bg_modern_1796229122662.jpg';

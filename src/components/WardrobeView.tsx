@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { Shirt, Crown, Check, ArrowLeft } from 'lucide-react';
 import { useGame } from '../context/GameContext';
-import { WARDROBE_OPTIONS } from '../data/subjectsAndServers';
+import {
+  WARDROBE_OPTIONS,
+  COMPANION_CHARACTERS,
+  normalizeCompanionCharacter,
+  getCompanionMeta
+} from '../data/subjectsAndServers';
 import { ExplorerAvatar } from './ExplorerAvatar';
 import { soundManager } from '../utils/sound';
 import { getThemePalette } from '../utils/themePalettes';
@@ -12,6 +17,8 @@ export const WardrobeView: React.FC = () => {
   const { profile, updateUserProfile, navigateTo } = useGame();
   const [activeCategory, setActiveCategory] = useState<WardrobeCategory>('outfit');
   const palette = getThemePalette(profile.theme);
+  const activeCompanionId = normalizeCompanionCharacter(profile.characterGender);
+  const activeCompanionMeta = getCompanionMeta(profile.characterGender);
 
   const categories: { id: WardrobeCategory; label: string; icon: React.ReactNode }[] = [
     { id: 'outfit', label: 'Trang phục', icon: <Shirt className="w-4 h-4" /> },
@@ -55,34 +62,26 @@ export const WardrobeView: React.FC = () => {
           </p>
         </div>
 
-        {/* Quick Gender Switch */}
-        <div className={`flex items-center gap-1.5 p-1.5 rounded-xl ${palette.subCard}`}>
-          <button
-            onClick={() => {
-              soundManager.playClick();
-              updateUserProfile({ characterGender: 'boy' });
-            }}
-            className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-              profile.characterGender !== 'girl'
-                ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-sm'
-                : palette.inactiveTab
-            }`}
-          >
-            Nam
-          </button>
-          <button
-            onClick={() => {
-              soundManager.playClick();
-              updateUserProfile({ characterGender: 'girl' });
-            }}
-            className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-              profile.characterGender === 'girl'
-                ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm'
-                : palette.inactiveTab
-            }`}
-          >
-            Nữ
-          </button>
+        {/* Companion Character Switch */}
+        <div className={`flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl ${palette.subCard}`}>
+          {COMPANION_CHARACTERS.map((char) => {
+            const active = activeCompanionId === char.id;
+            return (
+              <button
+                key={char.id}
+                type="button"
+                onClick={() => {
+                  soundManager.playClick();
+                  updateUserProfile({ characterGender: char.id });
+                }}
+                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  active ? `${palette.navActive} shadow-sm` : palette.inactiveTab
+                }`}
+              >
+                {char.name}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -119,7 +118,7 @@ export const WardrobeView: React.FC = () => {
           </div>
 
           <div className="relative z-10 w-full text-center text-xs font-semibold text-white/90">
-            {profile.characterGender === 'girl' ? 'Nữ' : 'Nam'}
+            {activeCompanionMeta.name}
           </div>
         </div>
 

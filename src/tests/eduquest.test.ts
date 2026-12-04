@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { validateQuestionBank } from '../utils/questionValidator';
 import { getQuestionsByLevel, getQuestionById, shuffleQuestionOptions } from '../data/questions';
 import { WORLDS, BADGES, getPlayerRank } from '../data/worlds';
-import { SUBJECTS, MINI_GAMES, getWorldById } from '../data/subjectsAndServers';
+import {
+  SUBJECTS,
+  MINI_GAMES,
+  COMPANION_CHARACTERS,
+  normalizeCompanionCharacter,
+  getWorldById
+} from '../data/subjectsAndServers';
 import { THEME_MODE_META, THEME_PALETTES, getThemePalette } from '../utils/themePalettes';
 import { LevelProgress, UserProfile } from '../types/game';
 
@@ -63,8 +69,8 @@ function runTests() {
     uid: 'test',
     displayName: 'Test',
     avatarId: 'chemist',
-    characterGender: 'boy',
-    wardrobeHat: 'explorer_cap',
+    characterGender: 'pi',
+    wardrobeHat: 'none',
     wardrobeOutfit: 'explorer_teal',
     wardrobeAccessory: 'magnifier',
     wardrobeHairColor: 'dark',
@@ -114,6 +120,14 @@ function runTests() {
   }
   assert.equal(MINI_GAMES.length, 10, 'Must include all 10 goiten.io.vn mini-games');
   assert.ok(getQuestionById('w1_l1_q1'), 'Must resolve Math question by ID');
+  assert.deepEqual(
+    COMPANION_CHARACTERS.map((c) => c.id),
+    ['pi', 'robot', 'mun', 'beo', 'nam'],
+    'Must include the 5 companion characters: Pi, Robot, Mun, Beo, Nam'
+  );
+  assert.equal(normalizeCompanionCharacter('boy'), 'pi');
+  assert.equal(normalizeCompanionCharacter('girl'), 'mun');
+  assert.equal(normalizeCompanionCharacter('robot'), 'robot');
 
   console.log('All Mathquiz QA assertions passed successfully!');
 }

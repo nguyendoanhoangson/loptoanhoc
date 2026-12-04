@@ -13,7 +13,11 @@ import {
 import { useGame } from '../context/GameContext';
 import { getPlayerRank } from '../data/worlds';
 import { ExplorerAvatar } from './ExplorerAvatar';
-import { CharacterGender } from '../types/game';
+import { CompanionCharacterId } from '../types/game';
+import {
+  COMPANION_CHARACTERS,
+  normalizeCompanionCharacter
+} from '../data/subjectsAndServers';
 import { getThemePalette } from '../utils/themePalettes';
 
 export const ProfileView: React.FC = () => {
@@ -30,8 +34,8 @@ export const ProfileView: React.FC = () => {
   const palette = getThemePalette(profile.theme);
 
   const [displayName, setDisplayName] = useState(profile.displayName);
-  const [characterGender, setCharacterGender] = useState<CharacterGender>(
-    profile.characterGender === 'girl' ? 'girl' : 'boy'
+  const [selectedCharacter, setSelectedCharacter] = useState<CompanionCharacterId>(
+    normalizeCompanionCharacter(profile.characterGender)
   );
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -51,7 +55,7 @@ export const ProfileView: React.FC = () => {
     setSavedNotice(false);
     await updateUserProfile({
       displayName: displayName.trim() || 'Nhà Thám Hiểm Nhí',
-      characterGender
+      characterGender: selectedCharacter
     });
     setSaving(false);
     setSavedNotice(true);
@@ -120,7 +124,7 @@ export const ProfileView: React.FC = () => {
           <div className="flex items-center gap-4">
             <div className={`w-24 h-24 rounded-2xl ${palette.subCard} flex items-center justify-center shrink-0`}>
               <ExplorerAvatar
-                gender={characterGender}
+                gender={selectedCharacter}
                 hat={profile.wardrobeHat}
                 outfit={profile.wardrobeOutfit}
                 accessory="none"
@@ -172,22 +176,19 @@ export const ProfileView: React.FC = () => {
 
         <div>
           <label className={`block text-xs font-bold ${palette.headingText} mb-3`}>
-            Nhân vật thám hiểm nhí
+            Nhân vật đồng hành
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
-            {[
-              { id: 'boy' as CharacterGender, title: 'Nam' },
-              { id: 'girl' as CharacterGender, title: 'Nữ' }
-            ].map((item) => {
-              const active = characterGender === item.id;
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {COMPANION_CHARACTERS.map((item) => {
+              const active = selectedCharacter === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setCharacterGender(item.id)}
-                  className={`p-3.5 rounded-xl text-left flex items-center gap-3 transition-all cursor-pointer ${
+                  onClick={() => setSelectedCharacter(item.id)}
+                  className={`p-3 rounded-xl text-left flex items-center gap-2.5 transition-all cursor-pointer ${
                     active
-                      ? `${palette.doneSubCard} ring-2 ring-amber-400/50`
+                      ? `${palette.doneSubCard} ring-2 ${item.ringClass}`
                       : palette.subCard
                   }`}
                 >
@@ -198,10 +199,11 @@ export const ProfileView: React.FC = () => {
                     accessory="none"
                     hairColor={profile.wardrobeHairColor}
                     size="sm"
+                    className="shrink-0"
                   />
-                  <div className={`text-sm font-bold flex items-center gap-1.5 ${palette.headingText}`}>
-                    <span>{item.title}</span>
-                    {active && <Sparkles className={`w-3.5 h-3.5 ${palette.accentText}`} />}
+                  <div className={`text-sm font-bold flex items-center gap-1 min-w-0 truncate ${palette.headingText}`}>
+                    <span>{item.name}</span>
+                    {active && <Sparkles className={`w-3.5 h-3.5 shrink-0 ${palette.accentText}`} />}
                   </div>
                 </button>
               );

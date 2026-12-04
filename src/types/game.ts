@@ -68,7 +68,19 @@ export interface MatchHistoryEntry {
   createdAt: string;
 }
 
-export type CharacterGender = 'boy' | 'girl' | 'unset';
+export type CompanionCharacterId = 'pi' | 'robot' | 'mun' | 'beo' | 'nam';
+
+export type CharacterGender = CompanionCharacterId | 'boy' | 'girl' | 'unset';
+
+export interface CompanionCharacterMeta {
+  id: CompanionCharacterId;
+  name: string;
+  imageUrl: string;
+  accentColor: string;
+  ringClass: string;
+  bgGradient: string;
+  imageClassName?: string;
+}
 
 export type SubjectId = 'math';
 

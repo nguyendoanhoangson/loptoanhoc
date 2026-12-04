@@ -10,8 +10,12 @@ import {
   Cpu
 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
-import { BOY_EXPLORER_IMAGE, GIRL_EXPLORER_IMAGE } from '../data/subjectsAndServers';
-import { AppThemeMode, CharacterGender } from '../types/game';
+import {
+  COMPANION_CHARACTERS,
+  normalizeCompanionCharacter
+} from '../data/subjectsAndServers';
+import { AppThemeMode, CompanionCharacterId } from '../types/game';
+import { ExplorerAvatar } from './ExplorerAvatar';
 import { soundManager } from '../utils/sound';
 import { THEME_MODE_META, getThemePalette } from '../utils/themePalettes';
 
@@ -25,9 +29,10 @@ export const WelcomeView: React.FC = () => {
 
   const [explorerName, setExplorerName] = useState('');
   const [nameError, setNameError] = useState('');
-  const [selectedGender, setSelectedGender] = useState<CharacterGender>(
-    profile.characterGender !== 'unset' ? profile.characterGender : 'boy'
+  const [selectedCharacter, setSelectedCharacter] = useState<CompanionCharacterId>(
+    normalizeCompanionCharacter(profile.characterGender)
   );
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const palette = getThemePalette(profile.theme);
 
@@ -47,7 +52,7 @@ export const WelcomeView: React.FC = () => {
     setNameError('');
     await completeOnboarding({
       displayName: cleaned,
-      characterGender: selectedGender,
+      characterGender: selectedCharacter,
       subjectId: 'math',
       theme: profile.theme
     });
@@ -69,11 +74,11 @@ export const WelcomeView: React.FC = () => {
             Chào mừng Nhà Thám Hiểm Toán Học!
           </h1>
           <p className={`text-xs sm:text-sm ${palette.mutedText} mt-1.5`}>
-            Nhập tên, chọn nhân vật và độ sáng giao diện trên cùng một trang để bắt đầu ngay.
+            Nhập tên, chọn nhân vật đồng hành và độ sáng giao diện trên cùng một trang để bắt đầu ngay.
           </p>
         </div>
 
-        {/* Single-Page Onboarding Card: Name + Both Characters + 3-Mode Brightness */}
+        {/* Single-Page Onboarding Card: Name + 5 Companion Characters + 3-Mode Brightness */}
         <motion.form
           onSubmit={handleStartAdventure}
           initial={{ opacity: 0, y: 12 }}
@@ -147,80 +152,71 @@ export const WelcomeView: React.FC = () => {
               </div>
             </div>
 
-            {/* Row 2: Both Characters Side-by-Side on the Same Page */}
+            {/* Row 2: 5 Companion Characters (Pi, Robot, Mun, Beo, Nam) */}
             <div>
               <div className={`text-sm font-bold ${palette.headingText} mb-3`}>
-                2. Chọn nhân vật đồng hành (Nam / Nữ)
+                2. Chọn nhân vật đồng hành
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Boy Explorer */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundManager.playClick();
-                    setSelectedGender('boy');
-                  }}
-                  className={`group text-left rounded-2xl p-4 transition-all cursor-pointer flex items-center gap-4 ${
-                    selectedGender === 'boy'
-                      ? `${palette.doneSubCard} ring-2 ring-cyan-400 shadow-lg`
-                      : `${palette.subCard}`
-                  }`}
-                >
-                  <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-sky-100 to-teal-100">
-                    <img
-                      src={BOY_EXPLORER_IMAGE}
-                      alt="Nhân vật Nam"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    {selectedGender === 'boy' && (
-                      <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center shadow">
-                        <CheckCircle2 className="w-4 h-4" />
-                      </span>
-                    )}
-                  </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                {COMPANION_CHARACTERS.map((char) => {
+                  const active = selectedCharacter === char.id;
+                  const imgFailed = Boolean(failedImages[char.id]);
+                  return (
+                    <button
+                      key={char.id}
+                      type="button"
+                      onClick={() => {
+                        soundManager.playClick();
+                        setSelectedCharacter(char.id);
+                      }}
+                      className={`group text-center rounded-2xl p-3 transition-all cursor-pointer flex flex-col items-center gap-2.5 ${
+                        active
+                          ? `${palette.doneSubCard} ring-2 ${char.ringClass} shadow-lg -translate-y-0.5`
+                          : `${palette.subCard} hover:-translate-y-0.5`
+                      }`}
+                    >
+                      <div
+                        className={`relative w-full aspect-[3/5] rounded-xl overflow-hidden bg-gradient-to-br ${char.bgGradient} flex items-center justify-center`}
+                      >
+                        {imgFailed ? (
+                          <ExplorerAvatar
+                            gender={char.id}
+                            hat="none"
+                            outfit="explorer_teal"
+                            accessory="none"
+                            size="full"
+                            className="p-2"
+                          />
+                        ) : (
+                          <img
+                            src={char.imageUrl}
+                            alt={`Nhân vật ${char.name}`}
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedImages((prev) => ({ ...prev, [char.id]: true }))
+                            }
+                            className={`w-full h-full transition-transform duration-300 group-hover:scale-105 ${
+                              char.imageClassName || 'object-cover object-center'
+                            }`}
+                          />
+                        )}
+                        {active && (
+                          <span
+                            className="absolute top-2 right-2 w-6 h-6 rounded-full text-white flex items-center justify-center shadow"
+                            style={{ backgroundColor: char.accentColor }}
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                          </span>
+                        )}
+                      </div>
 
-                  <div className="min-w-0">
-                    <h2 className={`font-display font-extrabold text-lg sm:text-xl ${palette.headingText}`}>
-                      Nam
-                    </h2>
-                  </div>
-                </button>
-
-                {/* Girl Explorer */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundManager.playClick();
-                    setSelectedGender('girl');
-                  }}
-                  className={`group text-left rounded-2xl p-4 transition-all cursor-pointer flex items-center gap-4 ${
-                    selectedGender === 'girl'
-                      ? `${palette.doneSubCard} ring-2 ring-pink-400 shadow-lg`
-                      : `${palette.subCard}`
-                  }`}
-                >
-                  <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-pink-100 to-amber-100">
-                    <img
-                      src={GIRL_EXPLORER_IMAGE}
-                      alt="Nhân vật Nữ"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    {selectedGender === 'girl' && (
-                      <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-pink-500 text-white flex items-center justify-center shadow">
-                        <CheckCircle2 className="w-4 h-4" />
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="min-w-0">
-                    <h2 className={`font-display font-extrabold text-lg sm:text-xl ${palette.headingText}`}>
-                      Nữ
-                    </h2>
-                  </div>
-                </button>
+                      <h2 className={`font-display font-extrabold text-base sm:text-lg ${palette.headingText}`}>
+                        {char.name}
+                      </h2>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

@@ -59,7 +59,7 @@
         },
         "characterGender": {
           "type": "string",
-          "enum": ["boy", "girl", "unset"],
+          "enum": ["pi", "robot", "mun", "beo", "nam", "boy", "girl", "unset"],
           "maxLength": 16
         },
         "wardrobeHat": {
@@ -325,7 +325,7 @@
         },
         "characterGender": {
           "type": "string",
-          "enum": ["boy", "girl", "unset"],
+          "enum": ["pi", "robot", "mun", "beo", "nam", "boy", "girl", "unset"],
           "maxLength": 16
         },
         "wardrobeHat": {

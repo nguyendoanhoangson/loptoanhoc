@@ -138,8 +138,8 @@ export function createDefaultProfile(uid = 'guest', displayName = 'Nhà Thám Hi
     theme: 'light',
     soundEnabled: true,
     reducedMotion: false,
-    characterGender: 'unset',
-    wardrobeHat: 'explorer_cap',
+    characterGender: 'pi',
+    wardrobeHat: 'none',
     wardrobeOutfit: 'explorer_teal',
     wardrobeAccessory: 'magnifier',
     wardrobeHairColor: 'dark',
@@ -299,8 +299,8 @@ export async function loadOrCreateFirestoreUser(
         theme: 'light' as const,
         soundEnabled: true,
         reducedMotion: false,
-        characterGender: 'unset' as CharacterGender,
-        wardrobeHat: 'explorer_cap',
+        characterGender: 'pi' as CharacterGender,
+        wardrobeHat: 'none',
         wardrobeOutfit: 'explorer_teal',
         wardrobeAccessory: 'magnifier',
         wardrobeHairColor: 'dark',
@@ -341,8 +341,8 @@ export async function loadOrCreateFirestoreUser(
         theme: normalizeTheme(data.theme),
         soundEnabled: data.soundEnabled ?? true,
         reducedMotion: data.reducedMotion ?? false,
-        characterGender: (data.characterGender as CharacterGender) || 'unset',
-        wardrobeHat: data.wardrobeHat || 'explorer_cap',
+        characterGender: (data.characterGender as CharacterGender) || 'pi',
+        wardrobeHat: data.wardrobeHat || 'none',
         wardrobeOutfit: data.wardrobeOutfit || 'explorer_teal',
         wardrobeAccessory: data.wardrobeAccessory || 'magnifier',
         wardrobeHairColor: data.wardrobeHairColor || 'dark',
@@ -369,7 +369,9 @@ export async function loadOrCreateFirestoreUser(
   const history: MatchHistoryEntry[] = [];
 
   try {
-    const levelsSnap = await getDocs(collection(db, 'users', uid, 'levels'));
+    const levelsSnap = await getDocs(
+      query(collection(db, 'users', uid, 'levels'), where('uid', '==', uid))
+    );
     levelsSnap.forEach((d) => {
       const data = d.data();
       levels[data.levelId] = {
@@ -390,7 +392,9 @@ export async function loadOrCreateFirestoreUser(
   }
 
   try {
-    const mistakesSnap = await getDocs(collection(db, 'users', uid, 'mistakes'));
+    const mistakesSnap = await getDocs(
+      query(collection(db, 'users', uid, 'mistakes'), where('uid', '==', uid))
+    );
     mistakesSnap.forEach((d) => {
       const data = d.data();
       mistakes[data.questionId] = {
@@ -411,7 +415,9 @@ export async function loadOrCreateFirestoreUser(
   }
 
   try {
-    const historySnap = await getDocs(collection(db, 'users', uid, 'history'));
+    const historySnap = await getDocs(
+      query(collection(db, 'users', uid, 'history'), where('uid', '==', uid))
+    );
     historySnap.forEach((d) => {
       const data = d.data();
       history.push({
@@ -452,13 +458,13 @@ export async function syncUserProfileToFirestore(profile: UserProfile): Promise<
       theme: profile.theme,
       soundEnabled: profile.soundEnabled,
       reducedMotion: profile.reducedMotion,
-      characterGender: profile.characterGender,
-      wardrobeHat: profile.wardrobeHat.slice(0, 32),
-      wardrobeOutfit: profile.wardrobeOutfit.slice(0, 32),
-      wardrobeAccessory: profile.wardrobeAccessory.slice(0, 32),
-      wardrobeHairColor: profile.wardrobeHairColor.slice(0, 32),
+      characterGender: profile.characterGender || 'pi',
+      wardrobeHat: (profile.wardrobeHat || 'none').slice(0, 32) || 'none',
+      wardrobeOutfit: (profile.wardrobeOutfit || 'explorer_teal').slice(0, 32) || 'explorer_teal',
+      wardrobeAccessory: (profile.wardrobeAccessory || 'magnifier').slice(0, 32) || 'magnifier',
+      wardrobeHairColor: (profile.wardrobeHairColor || 'dark').slice(0, 32) || 'dark',
       activeSubject: 'math',
-      activeBackground: profile.activeBackground.slice(0, 32),
+      activeBackground: (profile.activeBackground || 'math_wonderland').slice(0, 32) || 'math_wonderland',
       activeServerName: profile.activeServerName.trim().slice(0, 64) || 'Thung Lũng Toán Học',
       gameName: (profile.gameName || 'Mathquiz').trim().slice(0, 40) || 'Mathquiz',
       gameLogoId: (profile.gameLogoId || 'calculator').trim().slice(0, 32) || 'calculator',
@@ -633,8 +639,8 @@ export async function fetchGlobalLeaderboard(): Promise<LeaderboardEntry[]> {
       list.push({
         uid: data.uid,
         displayName: data.displayName || 'Nhà Thám Hiểm',
-        characterGender: (data.characterGender as CharacterGender) || 'boy',
-        wardrobeHat: data.wardrobeHat || 'explorer_cap',
+        characterGender: (data.characterGender as CharacterGender) || 'pi',
+        wardrobeHat: data.wardrobeHat || 'none',
         wardrobeOutfit: data.wardrobeOutfit || 'explorer_teal',
         bestScore: Number(data.bestScore) || 0,
         totalScore: Number(data.totalScore) || 0,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Heart, Flame, Sparkles, Compass, Flag } from 'lucide-react';
-import { AppThemeMode } from '../types/game';
+import { AppThemeMode, CharacterGender } from '../types/game';
 import { ExplorerAvatar } from './ExplorerAvatar';
 import { getThemePalette } from '../utils/themePalettes';
 
@@ -17,7 +17,7 @@ interface GamePlayStageProps {
   sessionXp: number;
   isConfirmed: boolean;
   isCorrectCurrent: boolean;
-  characterGender: 'boy' | 'girl' | 'unset';
+  characterGender: CharacterGender;
   wardrobeHat: string;
   wardrobeOutfit: string;
   wardrobeAccessory: string;
